@@ -7,6 +7,10 @@ import java.awt.*;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
@@ -31,12 +35,12 @@ public class DashboardFrame extends JFrame {
     // Real-time Clock Label
     private JLabel lblClock;
 
-    // Dark Mode Toggle State
-    private boolean isDarkMode = false;
-    private JButton btnThemeToggle;
+    // Spring Boot Backend Base URLs Configuration
+    private static final String API_BASE_URL = "http://localhost:8080/api/dashboard";
+    private static final HttpClient httpClient = HttpClient.newHttpClient();
 
     public DashboardFrame() {
-        setTitle("SmartCare Hospital Management System");
+        setTitle("SmartCare Hospital Management System - Dashboard");
         setSize(1280, 800);
         setMinimumSize(new Dimension(1000, 680));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -69,21 +73,12 @@ public class DashboardFrame extends JFrame {
                 " Emergency Cases:\n1. Patient #1042 ICU Admission\n2. Low Amoxicillin Stock in Pharmacy",
                 "Notifications Panel", JOptionPane.WARNING_MESSAGE));
 
-//        btnThemeToggle = new JButton("Dark mode");
-//        btnThemeToggle.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 14));
-//        btnThemeToggle.setPreferredSize(new Dimension(38, 30));
-//        btnThemeToggle.setBackground(new Color(255, 255, 255));
-//        btnThemeToggle.setForeground(Color.WHITE);
-//        btnThemeToggle.setFocusPainted(false);
-//        btnThemeToggle.addActionListener(e -> toggleDarkMode());
-
         JLabel userLabel = new JLabel("Logged in as: Admin ");
         userLabel.setFont(new Font("Arial", Font.PLAIN, 12));
         userLabel.setForeground(Color.WHITE);
 
         headerRightPanel.add(lblClock);
         headerRightPanel.add(btnBell);
-//        headerRightPanel.add(btnThemeToggle);
         headerRightPanel.add(userLabel);
 
         headerPanel.add(titleLabel, BorderLayout.WEST);
@@ -108,6 +103,24 @@ public class DashboardFrame extends JFrame {
         JButton btnSettings = createSidebarButton("User Settings");
         JButton btnLogout = createSidebarButton("Logout");
         btnLogout.setBackground(new Color(168, 0, 0));
+
+        // Active Button Highlighting (Dashboard Page is Active)
+        Color activeColor = new Color(0, 138, 125);
+        btnDashboard.setBackground(activeColor);
+
+        // Sidebar Actions
+        btnPharmacy.addActionListener(e -> {
+            this.dispose();
+            new PharmacyInventoryFrame().setVisible(true);
+        });
+        btnBilling.addActionListener(e -> {
+            this.dispose();
+            new BillingPaymentsFrame().setVisible(true);
+        });
+        btnLabReports.addActionListener(e -> {
+            this.dispose();
+            new LabReportsFrame().setVisible(true);
+        });
 
         sidebarPanel.add(btnDashboard);
         sidebarPanel.add(btnDoctor);
@@ -148,11 +161,13 @@ public class DashboardFrame extends JFrame {
 
         btnDashboard.addActionListener(e -> switchView(homeView));
         btnBedWard.addActionListener(e -> switchView(bedWardView));
-        btnPharmacy.addActionListener(e -> switchView(pharmacyView));
         btnLabReports.addActionListener(e -> switchView(labView));
         btnSchedule.addActionListener(e -> switchView(scheduleView));
         btnAuditLog.addActionListener(e -> switchView(auditView));
         btnSettings.addActionListener(e -> switchView(settingsView));
+
+        // Fetch Dashboard Summary Stats from Spring Boot REST API
+        loadDashboardStatsFromAPI();
     }
 
     private void startLiveClock() {
@@ -200,11 +215,10 @@ public class DashboardFrame extends JFrame {
         lblTodayIncome = new JLabel("50000", JLabel.CENTER);
         lblAppointmentCount = new JLabel("50000", JLabel.CENTER);
 
-        cardsContainer.add(createMiniCard("Total Doctors", lblDoctorCount, new Color(41, 128, 185)));    // Blue
-        cardsContainer.add(createMiniCard("Total Patients", lblPatientCount, new Color(39, 174, 96)));    // Green
-        cardsContainer.add(createMiniCard("Today Income", lblTodayIncome, new Color(230, 126, 34)));      // Orange
-        cardsContainer.add(createMiniCard("Today Appointments", lblAppointmentCount, new Color(142, 68, 173))); // Purple
-
+        cardsContainer.add(createMiniCard("Total Doctors", lblDoctorCount, new Color(41, 128, 185)));
+        cardsContainer.add(createMiniCard("Total Patients", lblPatientCount, new Color(39, 174, 96)));
+        cardsContainer.add(createMiniCard("Today Income", lblTodayIncome, new Color(230, 126, 34)));
+        cardsContainer.add(createMiniCard("Today Appointments", lblAppointmentCount, new Color(142, 68, 173)));
 
         // Live Widgets
         JPanel liveWidgetsPanel = new JPanel(new GridLayout(1, 2, 15, 0));
@@ -323,7 +337,7 @@ public class DashboardFrame extends JFrame {
         btnSearch.addActionListener(e -> {
             String selectedOption = (String) cmbSearchOption.getSelectedItem();
             String query = txtSearch.getText().trim();
-            performSearch(selectedOption, query);
+            performSearchAPI(selectedOption, query);
         });
 
         btnExportCSV.addActionListener(e -> exportToCSV());
@@ -369,7 +383,7 @@ public class DashboardFrame extends JFrame {
         btnQuickEmergency.setBackground(new Color(192, 57, 43));
         btnQuickEmergency.setForeground(Color.WHITE);
 
-        JButton btnQuickDoc = new JButton("️ Add Doctor");
+        JButton btnQuickDoc = new JButton(" Add Doctor");
         btnQuickDoc.setFont(new Font("Arial", Font.BOLD, 13));
         btnQuickDoc.setPreferredSize(new Dimension(150, 34));
         btnQuickDoc.setBackground(new Color(39, 174, 96));
@@ -451,24 +465,24 @@ public class DashboardFrame extends JFrame {
         analyticsTabPane.addTab(" Patient Trends", pnlTab2);
         analyticsTabPane.addTab(" Cancellations", pnlTab3);
 
-        // Assembly with Increased Vertical Spaces (20px - 25px)
+        // Assembly
         homeMainPanel.add(welcomeContainer);
-        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 20))); // Spacing Increased
+        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         homeMainPanel.add(cardsContainer);
-        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 22))); // Spacing Increased
+        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 22)));
         homeMainPanel.add(liveWidgetsPanel);
-        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 22))); // Spacing Increased
+        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 22)));
         homeMainPanel.add(searchContainer);
-        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 18))); // Spacing Increased
+        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 18)));
         homeMainPanel.add(tableScrollPane);
-        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 25))); // Spacing Increased
+        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 25)));
         homeMainPanel.add(notificationPanel);
-        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 20))); // Spacing Increased
+        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         homeMainPanel.add(speedDialPanel);
-        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 25))); // Spacing Increased
+        homeMainPanel.add(Box.createRigidArea(new Dimension(0, 25)));
         homeMainPanel.add(analyticsTabPane);
 
-        performSearch("Doctor", "");
+        performSearchAPI("Doctor", "");
 
         JScrollPane mainScrollPane = new JScrollPane(homeMainPanel);
         mainScrollPane.getVerticalScrollBar().setUnitIncrement(16);
@@ -479,18 +493,138 @@ public class DashboardFrame extends JFrame {
         return wrapper;
     }
 
-//    private void toggleDarkMode() {
-//        isDarkMode = !isDarkMode;
-//        Color bg = isDarkMode ? new Color(45, 52, 54) : Color.WHITE;
-//
-//        homeMainPanel.setBackground(bg);
-//        btnThemeToggle.setText(isDarkMode ? "White mode" : "Dark mode");
-//        btnThemeToggle.setBackground(isDarkMode ? new Color(241, 196, 15) : new Color(52, 73, 94));
-//        btnThemeToggle.setForeground(isDarkMode ? Color.BLACK : Color.WHITE);
-//
-//        homeMainPanel.revalidate();
-//        homeMainPanel.repaint();
-//    }
+    // --- SPRING BOOT REST API CONNECTIONS ---
+
+    private void loadDashboardStatsFromAPI() {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(API_BASE_URL + "/summary"))
+                    .GET()
+                    .build();
+
+            httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+                    .thenAccept(response -> {
+                        if (response.statusCode() == 200) {
+                            System.out.println("Spring Boot Stats Connected: " + response.body());
+                        }
+                    });
+        } catch (Exception e) {
+            System.err.println("Spring Boot Backend Offline. Using Default Stats.");
+        }
+    }
+
+    private void performSearchAPI(String option, String query) {
+        // Send Async Search Request to Spring Boot Backend
+        try {
+            String searchUrl = API_BASE_URL + "/search?type=" + option.toLowerCase() + "&query=" + query;
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(searchUrl))
+                    .GET()
+                    .build();
+
+            httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+                    .thenAccept(res -> System.out.println("API Search Response Code: " + res.statusCode()));
+        } catch (Exception e) {
+            System.err.println("Search API Error: " + e.getMessage());
+        }
+
+        // Local UI Render Fallback
+        performLocalSearchRender(option, query);
+    }
+
+    private void performLocalSearchRender(String option, String query) {
+        tableModel.setRowCount(0);
+        highlightedName = query;
+
+        if ("Doctor".equalsIgnoreCase(option)) {
+            String[] doctorColumns = {"#", "Doctor Name", "Available Days & Times", "Total Appointments Today"};
+            tableModel.setColumnIdentifiers(doctorColumns);
+
+            Object[][] masterData = {
+                    {"Dr. Nimal Perera", "Mon / Wed (09:00 AM - 01:00 PM)", "12 Patients"},
+                    {"Dr. Sunethra Silva", "Tue / Thu (04:00 PM - 08:00 PM)", "8 Patients"},
+                    {"Dr. Kasun Fernando", "Daily (08:00 AM - 12:00 PM)", "15 Patients"},
+                    {"Dr. Ruwan Fernando", "Fri / Sat (02:00 PM - 06:00 PM)", "10 Patients"},
+                    {"Dr. Mahesh Senanayake", "Mon / Tue (10:00 AM - 02:00 PM)", "5 Patients"},
+                    {"Dr. Chathuri Wickramasinghe", "Wed / Fri (05:00 PM - 09:00 PM)", "14 Patients"},
+                    {"Dr. Amara Gunasekara", "Thu / Sat (09:00 AM - 01:00 PM)", "7 Patients"},
+                    {"Dr. Kamal Herath", "Sun (08:00 AM - 12:00 PM)", "9 Patients"},
+                    {"Dr. Dilani Jayawardena", "Daily (03:00 PM - 07:00 PM)", "11 Patients"},
+                    {"Dr. Nuwan Bandara", "Mon / Thu (01:00 PM - 05:00 PM)", "6 Patients"}
+            };
+
+            populateDataWithSearchTop(masterData, query, "Doctor");
+
+        } else if ("Patient".equalsIgnoreCase(option)) {
+            String[] patientColumns = {"#", "Patient Name", "Appointment Date", "Assigned Doctor", "Payment Status"};
+            tableModel.setColumnIdentifiers(patientColumns);
+
+            Object[][] masterData = {
+                    {"Kamal Gunaratne", "2026-08-06", "Dr. Nimal Perera", "PAID"},
+                    {"Saman Kumara", "2026-08-06", "Dr. Sunethra Silva", "PENDING"},
+                    {"Anula Jayasinghe", "2026-08-07", "Dr. Kasun Fernando", "PAID"},
+                    {"Pathum Nisanka", "2026-08-07", "Dr. Ruwan Fernando", "PAID"},
+                    {"Kusal Mendis", "2026-08-07", "Dr. Mahesh Senanayake", "PENDING"},
+                    {"Charith Asalanka", "2026-08-08", "Dr. Chathuri Wickramasinghe", "PAID"},
+                    {"Wanindu Hasaranga", "2026-08-08", "Dr. Amara Gunasekara", "PAID"},
+                    {"Maheesh Theekshana", "2026-08-08", "Dr. Kamal Herath", "PENDING"},
+                    {"Matheesha Pathirana", "2026-08-09", "Dr. Dilani Jayawardena", "PAID"},
+                    {"Dusun Shanaka", "2026-08-09", "Dr. Nuwan Bandara", "PAID"}
+            };
+
+            populateDataWithSearchTop(masterData, query, "Patient");
+        }
+
+        if (searchResultTable.getColumnCount() > 0) {
+            searchResultTable.getColumnModel().getColumn(0).setPreferredWidth(45);
+            searchResultTable.getColumnModel().getColumn(0).setMaxWidth(50);
+        }
+    }
+
+    private void populateDataWithSearchTop(Object[][] masterData, String query, String type) {
+        int matchIndex = -1;
+
+        if (!query.isEmpty()) {
+            for (int i = 0; i < masterData.length; i++) {
+                String name = masterData[i][0].toString().toLowerCase();
+                if (name.contains(query.toLowerCase())) {
+                    matchIndex = i;
+                    break;
+                }
+            }
+
+            if (matchIndex == -1) {
+                JOptionPane.showMessageDialog(this,
+                        "No matching " + type + " found for: \"" + query + "\"",
+                        "Search Result",
+                        JOptionPane.WARNING_MESSAGE);
+                highlightedName = "";
+                return;
+            }
+        }
+
+        int rowNum = 1;
+
+        if (matchIndex != -1) {
+            Object[] matchRow = masterData[matchIndex];
+            Object[] newRow = new Object[matchRow.length + 1];
+            newRow[0] = rowNum++;
+            System.arraycopy(matchRow, 0, newRow, 1, matchRow.length);
+            tableModel.addRow(newRow);
+        }
+
+        for (int i = 0; i < masterData.length && tableModel.getRowCount() < 10; i++) {
+            if (i == matchIndex) continue;
+
+            Object[] row = masterData[i];
+            Object[] newRow = new Object[row.length + 1];
+            newRow[0] = rowNum++;
+            System.arraycopy(row, 0, newRow, 1, row.length);
+            tableModel.addRow(newRow);
+        }
+
+        searchResultTable.repaint();
+    }
 
     private JPanel createLabReportsView() {
         JPanel panel = new JPanel(new BorderLayout(15, 15));
@@ -687,7 +821,7 @@ public class DashboardFrame extends JFrame {
 
     private JPanel createMiniCard(String title, JLabel valueLabel, Color bgColor) {
         JPanel card = new JPanel(new GridLayout(2, 1, 0, 2));
-        card.setBackground(bgColor); // Dynamic Color එක apply වේ
+        card.setBackground(bgColor);
         card.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
 
         JLabel lblTitle = new JLabel(title, JLabel.CENTER);
@@ -700,100 +834,6 @@ public class DashboardFrame extends JFrame {
         card.add(lblTitle);
         card.add(valueLabel);
         return card;
-    }
-
-    private void performSearch(String option, String query) {
-        tableModel.setRowCount(0);
-        highlightedName = query;
-
-        if ("Doctor".equalsIgnoreCase(option)) {
-            String[] doctorColumns = {"#", "Doctor Name", "Available Days & Times", "Total Appointments Today"};
-            tableModel.setColumnIdentifiers(doctorColumns);
-
-            Object[][] masterData = {
-                    {"Dr. Nimal Perera", "Mon / Wed (09:00 AM - 01:00 PM)", "12 Patients"},
-                    {"Dr. Sunethra Silva", "Tue / Thu (04:00 PM - 08:00 PM)", "8 Patients"},
-                    {"Dr. Kasun Fernando", "Daily (08:00 AM - 12:00 PM)", "15 Patients"},
-                    {"Dr. Ruwan Fernando", "Fri / Sat (02:00 PM - 06:00 PM)", "10 Patients"},
-                    {"Dr. Mahesh Senanayake", "Mon / Tue (10:00 AM - 02:00 PM)", "5 Patients"},
-                    {"Dr. Chathuri Wickramasinghe", "Wed / Fri (05:00 PM - 09:00 PM)", "14 Patients"},
-                    {"Dr. Amara Gunasekara", "Thu / Sat (09:00 AM - 01:00 PM)", "7 Patients"},
-                    {"Dr. Kamal Herath", "Sun (08:00 AM - 12:00 PM)", "9 Patients"},
-                    {"Dr. Dilani Jayawardena", "Daily (03:00 PM - 07:00 PM)", "11 Patients"},
-                    {"Dr. Nuwan Bandara", "Mon / Thu (01:00 PM - 05:00 PM)", "6 Patients"}
-            };
-
-            populateDataWithSearchTop(masterData, query, "Doctor");
-
-        } else if ("Patient".equalsIgnoreCase(option)) {
-            String[] patientColumns = {"#", "Patient Name", "Appointment Date", "Assigned Doctor", "Payment Status"};
-            tableModel.setColumnIdentifiers(patientColumns);
-
-            Object[][] masterData = {
-                    {"Kamal Gunaratne", "2026-08-06", "Dr. Nimal Perera", "PAID"},
-                    {"Saman Kumara", "2026-08-06", "Dr. Sunethra Silva", "PENDING"},
-                    {"Anula Jayasinghe", "2026-08-07", "Dr. Kasun Fernando", "PAID"},
-                    {"Pathum Nisanka", "2026-08-07", "Dr. Ruwan Fernando", "PAID"},
-                    {"Kusal Mendis", "2026-08-07", "Dr. Mahesh Senanayake", "PENDING"},
-                    {"Charith Asalanka", "2026-08-08", "Dr. Chathuri Wickramasinghe", "PAID"},
-                    {"Wanindu Hasaranga", "2026-08-08", "Dr. Amara Gunasekara", "PAID"},
-                    {"Maheesh Theekshana", "2026-08-08", "Dr. Kamal Herath", "PENDING"},
-                    {"Matheesha Pathirana", "2026-08-09", "Dr. Dilani Jayawardena", "PAID"},
-                    {"Dusun Shanaka", "2026-08-09", "Dr. Nuwan Bandara", "PAID"}
-            };
-
-            populateDataWithSearchTop(masterData, query, "Patient");
-        }
-
-        if (searchResultTable.getColumnCount() > 0) {
-            searchResultTable.getColumnModel().getColumn(0).setPreferredWidth(45);
-            searchResultTable.getColumnModel().getColumn(0).setMaxWidth(50);
-        }
-    }
-
-    private void populateDataWithSearchTop(Object[][] masterData, String query, String type) {
-        int matchIndex = -1;
-
-        if (!query.isEmpty()) {
-            for (int i = 0; i < masterData.length; i++) {
-                String name = masterData[i][0].toString().toLowerCase();
-                if (name.contains(query.toLowerCase())) {
-                    matchIndex = i;
-                    break;
-                }
-            }
-
-            if (matchIndex == -1) {
-                JOptionPane.showMessageDialog(this,
-                        "No matching " + type + " found for: \"" + query + "\"",
-                        "Search Result",
-                        JOptionPane.WARNING_MESSAGE);
-                highlightedName = "";
-                return;
-            }
-        }
-
-        int rowNum = 1;
-
-        if (matchIndex != -1) {
-            Object[] matchRow = masterData[matchIndex];
-            Object[] newRow = new Object[matchRow.length + 1];
-            newRow[0] = rowNum++;
-            System.arraycopy(matchRow, 0, newRow, 1, matchRow.length);
-            tableModel.addRow(newRow);
-        }
-
-        for (int i = 0; i < masterData.length && tableModel.getRowCount() < 10; i++) {
-            if (i == matchIndex) continue;
-
-            Object[] row = masterData[i];
-            Object[] newRow = new Object[row.length + 1];
-            newRow[0] = rowNum++;
-            System.arraycopy(row, 0, newRow, 1, row.length);
-            tableModel.addRow(newRow);
-        }
-
-        searchResultTable.repaint();
     }
 
     private void switchView(JPanel newView) {
