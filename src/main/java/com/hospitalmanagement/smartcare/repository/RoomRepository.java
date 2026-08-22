@@ -11,7 +11,6 @@ import java.util.Optional;
 public interface RoomRepository extends JpaRepository<Room, Long> {
 
     List<Room> findByIsAvailableTrue();
-
     Optional<Room> findByRoomNumber(String roomNumber);
 
     List<Room> findByRoomType(String roomType);

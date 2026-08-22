@@ -17,10 +17,12 @@ public class RoomService {
         this.roomRepository = roomRepository;
     }
 
+    // all room import
     public List<Room> getAllRooms() {
         return roomRepository.findAll();
     }
 
+    // 2. Available Rooms
     public List<Room> getAvailableRooms() {
         return roomRepository.findByIsAvailableTrue();
     }
@@ -29,15 +31,18 @@ public class RoomService {
         return roomRepository.findByRoomType(roomType);
     }
 
+    // 4. ID seach room
     public Optional<Room> getRoomById(Long id) {
         return roomRepository.findById(id);
     }
 
+    // 5. new room add
     @Transactional
     public Room saveRoom(Room room) {
         return roomRepository.save(room);
     }
 
+    // 6. Room Update
     @Transactional
     public Room updateRoom(Long id, Room roomDetails) {
         Room existingRoom = roomRepository.findById(id)
@@ -52,6 +57,7 @@ public class RoomService {
         return roomRepository.save(existingRoom);
     }
 
+    // 7. Room Delete
     @Transactional
     public void deleteRoom(Long id) {
         if (!roomRepository.existsById(id)) {
