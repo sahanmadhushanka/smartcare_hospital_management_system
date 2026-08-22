@@ -13,7 +13,7 @@ public class PatientService {
 
     private final PatientRepository patientRepository;
 
-    // Constructor Injection (Best Practice)
+    // Constructor Injection
     public PatientService(PatientRepository patientRepository) {
         this.patientRepository = patientRepository;
     }

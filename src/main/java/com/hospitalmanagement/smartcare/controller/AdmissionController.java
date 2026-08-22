@@ -2,7 +2,7 @@ package com.hospitalmanagement.smartcare.controller;
 
 import com.hospitalmanagement.smartcare.entity.Admission;
 import com.hospitalmanagement.smartcare.service.AdmissionService;
-import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,26 +12,37 @@ import java.util.List;
 @RequestMapping("/api/admissions")
 public class AdmissionController {
 
-    private final AdmissionService admissionService;
+    @Autowired
+    private AdmissionService admissionService;
 
-    public AdmissionController(AdmissionService admissionService) {
-        this.admissionService = admissionService;
+    // 1. Admit Patient
+    @PostMapping
+    public ResponseEntity<Admission> createAdmission(@RequestBody Admission admission) {
+        return ResponseEntity.ok(admissionService.createAdmission(admission));
     }
 
-    @PostMapping("/admit")
-    public ResponseEntity<Admission> admitPatient(@RequestBody Admission admission) {
-        Admission newAdmission = admissionService.admitPatient(admission);
-        return new ResponseEntity<>(newAdmission, HttpStatus.CREATED);
+    // 2. Get All Admissions
+    @GetMapping
+    public ResponseEntity<List<Admission>> getAllAdmissions() {
+        return ResponseEntity.ok(admissionService.getAllAdmissions());
     }
 
-    @PutMapping("/discharge/{id}")
-    public ResponseEntity<Admission> dischargePatient(@PathVariable Long id) {
-        Admission dischargedAdmission = admissionService.dischargePatient(id);
-        return ResponseEntity.ok(dischargedAdmission);
+    // 3. Get Admission By ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Admission> getAdmissionById(@PathVariable Long id) {
+        return ResponseEntity.ok(admissionService.getAdmissionById(id));
     }
 
-    @GetMapping("/icu")
-    public ResponseEntity<List<Admission>> getActiveIcuAdmissions() {
-        return ResponseEntity.ok(admissionService.getActiveIcuAdmissions());
+    // 4. Update Admission
+    @PutMapping("/{id}")
+    public ResponseEntity<Admission> updateAdmission(@PathVariable Long id, @RequestBody Admission admission) {
+        return ResponseEntity.ok(admissionService.updateAdmission(id, admission));
+    }
+
+    // 5. Delete Admission
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteAdmission(@PathVariable Long id) {
+        admissionService.deleteAdmission(id);
+        return ResponseEntity.ok("Admission record deleted successfully.");
     }
 }

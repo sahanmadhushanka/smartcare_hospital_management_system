@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
-public class Patient {
+public class Patient extends Person {
 
     @Column(name = "blood_group", length = 5)
     private String bloodGroup;
