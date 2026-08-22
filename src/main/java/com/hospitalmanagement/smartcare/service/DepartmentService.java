@@ -14,14 +14,28 @@ public class DepartmentService {
     private DepartmentRepository departmentRepository;
 
     public Department addDepartment(Department department) {
-        // Validation: Department name cannot be empty
-        if (department.getName() == null || department.getName().trim().isEmpty()) {
-            throw new IllegalArgumentException("Department name cannot be empty");
-        }
         return departmentRepository.save(department);
     }
 
     public List<Department> getAllDepartments() {
         return departmentRepository.findAll();
+    }
+
+    public Department getDepartmentById(Long id) {
+        return departmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Department not found with ID: " + id));
+    }
+
+    public Department updateDepartment(Long id, Department updatedDepartment) {
+        Department existing = getDepartmentById(id);
+        existing.setName(updatedDepartment.getName());
+        existing.setLocation(updatedDepartment.getLocation());
+        existing.setDescription(updatedDepartment.getDescription());
+        return departmentRepository.save(existing);
+    }
+
+    public void deleteDepartment(Long id) {
+        Department existing = getDepartmentById(id);
+        departmentRepository.delete(existing);
     }
 }

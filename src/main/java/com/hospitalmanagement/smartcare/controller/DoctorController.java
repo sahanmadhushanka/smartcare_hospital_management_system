@@ -20,7 +20,7 @@ public class DoctorController {
         return ResponseEntity.ok(doctorService.addDoctor(doctor));
     }
 
-    @GetMapping
+    @GetMapping("/{id}")
     public ResponseEntity<List<Doctor>> viewDoctors() {
         return ResponseEntity.ok(doctorService.getAllDoctors());
     }
