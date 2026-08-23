@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 DROP DATABASE IF EXISTS smartcare_db;
+=======
+>>>>>>> origin/rumesha-treatment-laboratory-and-billing-APIs
 CREATE DATABASE IF NOT EXISTS smartcare_db;
 USE smartcare_db;
 
@@ -132,6 +135,7 @@ CREATE TABLE bills (
 
 -- Insert Persons (6 Doctors, 14 Patients)
 INSERT INTO persons (first_name, last_name, gender, address, email, phone_number, date_of_birth) VALUES
+<<<<<<< HEAD
 								 ('Komal', 'Sharma', 'Male', 'No. 12, Main Street, Colombo', 'komal@gmail.com', '0771234567', '1980-05-15'),
 								 ('Nimal', 'Perera', 'Male', 'No. 45, Temple Road, Kandy', 'nimal@gmail.com', '0712345678', '1975-08-20'),
 								 ('Sunil', 'Fernando', 'Male', 'Galle Road, Matara', 'sunil@gmail.com', '0753456789', '1982-11-12'),
@@ -170,6 +174,46 @@ INSERT INTO doctors (id, department_id, specialization, qualification, consultat
 								 (4, 4, 'Orthopedic Surgeon', 'MBBS, MS ', 3000.00),
 								 (5, 5, 'Radiologist', 'MBBS, MD ', 2800.00),
 								 (6, 1, 'Interventional Cardiologist', 'MBBS, MD, FRCP', 4000.00);
+=======
+                                                                                                     ('Komal', 'Sharma', 'Male', 'No. 12, Main Street, Colombo', 'komal@gmail.com', '0771234567', '1980-05-15'),
+                                                                                                     ('Nimal', 'Perera', 'Male', 'No. 45, Temple Road, Kandy', 'nimal@gmail.com', '0712345678', '1975-08-20'),
+                                                                                                     ('Sunil', 'Fernando', 'Male', 'Galle Road, Matara', 'sunil@gmail.com', '0753456789', '1982-11-12'),
+                                                                                                     ('Anusha', 'Silva', 'Female', 'Station Road, Negombo', 'anusha@gmail.com', '0784567890', '1988-03-25'),
+                                                                                                     ('Kasun', 'Rajapaksha', 'Male', 'Kandy Road, Kurunegala', 'kasun@gmail.com', '0725678901', '1990-07-30'),
+                                                                                                     ('Dilani', 'Jayasinghe', 'Female', 'Hospital Road, Jaffna', 'dilani@gmail.com', '0766789012', '1985-01-10'),
+																									-- Patients
+                                                                                                     ('Kamal', 'Gunaratne', 'Male', '1st Cross Street, Colombo', 'kamal@gmail.com', '0701112223', '1995-02-14'),
+                                                                                                     ('Saman', 'Kumara', 'Male', 'High Level Road, Maharagama', 'saman@gmail.com', '0712223334', '1989-06-18'),
+                                                                                                     ('Ruwan', 'Liyanage', 'Male', 'Lake Road, Anuradhapura', 'ruwan@gmail.com', '0723334445', '2000-09-05'),
+                                                                                                     ('Mani', 'Somasundaram', 'Male', 'Main Street, Batticaloa', 'mani@gmail.com', '0754445556', '1978-12-01'),
+                                                                                                     ('Fatima', 'Rizwan', 'Female', 'Mosque Road, Kalutara', 'fatima@gmail.com', '0765556667', '1992-04-22'),
+                                                                                                     ('Nirosha', 'Devi', 'Female', 'Sea Street, Galle', 'nirosha@gmail.com', '0776667778', '1984-10-15'),
+                                                                                                     ('Pradeep', 'Chandana', 'Male', 'By-pass Road, Ratnapura', 'pradeep@gmail.com', '0787778889', '1968-05-08'),
+                                                                                                     ('Champa', 'Ranasinghe', 'Female', 'Green Lane, Gampaha', 'champa@gmail.com', '0718889990', '1973-01-30'),
+                                                                                                     ('Dinesh', 'Priyantha', 'Male', 'New Road, Badulla', 'dinesh@gmail.com', '0729990001', '1998-11-11'),
+                                                                                                     ('Sanduni', 'Fernando', 'Female', 'Beach Road, Panadura', 'sanduni@gmail.com', '0750001112', '2002-08-19'),
+                                                                                                     ('Nuwan', 'Thushara', 'Male', 'Park Road, Nuwara Eliya', 'nuwan@gmail.com', '0761112223', '1981-03-03'),
+                                                                                                     ('Gayani', 'Wickramasinghe', 'Female', 'Station Road, Kegalle', 'gayani@gmail.com', '0772223334', '1993-07-27'),
+                                                                                                     ('Tharindu', 'Bandara', 'Male', 'Kandy Road, Matale', 'tharindu@gmail.com', '0783334445', '1987-12-14'),
+                                                                                                     ('Ishara', 'Madushani', 'Female', 'Main Street, Hambantota', 'ishara@gmail.com', '0704445556', '1996-09-09');
+
+-- Insert Departments 
+INSERT INTO departments (name, location, description) VALUES
+                                                          ('Cardiology', 'Building A - 2nd Floor', 'cardiovascular system management'),
+                                                          ('Pediatrics', 'Building B - 1st Floor', 'children, and adolescents'),
+                                                          ('General Medicine', 'Building A - Ground Floor', 'General adult healthcare and diagnosis'),
+                                                          ('Orthopedics', 'Building C - 1st Floor', 'Musculoskeletal system disorders'),
+                                                          ('Radiology', 'Building B - Ground Floor', 'Medical imaging and diagnostics');
+
+-- Insert Doctors 
+INSERT INTO doctors (id, department_id, specialization, qualification, consultation_fee) VALUES
+                                                                                             (1, 1, 'Cardiologist', 'MBBS, MD ', 3500.00),
+                                                                                             (2, 2, 'Pediatrician', 'MBBS, DCH', 2500.00),
+                                                                                             (3, 3, 'General Physician', 'MBBS', 2000.00),
+                                                                                             (4, 4, 'Orthopedic Surgeon', 'MBBS, MS ', 3000.00),
+                                                                                             (5, 5, 'Radiologist', 'MBBS, MD ', 2800.00),
+                                                                                             (6, 1, 'Interventional Cardiologist', 'MBBS, MD, FRCP', 4000.00);
+>>>>>>> origin/rumesha-treatment-laboratory-and-billing-APIs
 
 -- Update Department Head Doctors
 UPDATE departments SET head_doctor_id = 1 WHERE id = 1;
@@ -202,7 +246,11 @@ INSERT INTO rooms (room_number, bed_number, room_type, is_available, daily_rate)
                                                                                      ('R201', 'B1', 'Private Room', FALSE, 8000.00),
                                                                                      ('R202', 'B2', 'Private Room', TRUE, 8000.00),
                                                                                      ('R301', 'B1', 'General Ward', FALSE, 3000.00),
+<<<<<<< HEAD
                                                                                      ('R302', 'B2', 'General Ward', TRUE, 3000.00);
+=======
+                                                                                     ('R301', 'B2', 'General Ward', TRUE, 3000.00);
+>>>>>>> origin/rumesha-treatment-laboratory-and-billing-APIs
 
 -- Insert Admissions
 INSERT INTO admissions (patient_id, room_id, admit_date, discharge_date, status) VALUES
@@ -210,6 +258,7 @@ INSERT INTO admissions (patient_id, room_id, admit_date, discharge_date, status)
                                                                                      (8, 3, '2026-08-15 10:30:00', '2026-08-10 12:00:00', 'DISCHARGED'),
                                                                                      (9, 5, '2026-08-12 14:00:00', NULL, 'ADMITTED');
 
+<<<<<<< HEAD
 -- insert appoiment
 INSERT INTO appointments (patient_id, doctor_id, appointment_date, appointment_time, consultation_room, status) VALUES
 																					(7, 1, '2026-08-10', '09:00:00', 'Room 101', 'COMPLETED'),
@@ -228,6 +277,27 @@ INSERT INTO appointments (patient_id, doctor_id, appointment_date, appointment_t
 																					(19, 4, '2026-08-26', '14:00:00', 'Room 104', 'BOOKED'),
 																					(20, 6, '2026-08-25', '09:30:00', 'Room 106', 'BOOKED'),
 																					(8, 2, '2026-08-27', '10:30:00', 'Room 102', 'BOOKED');
+=======
+-- Insert Appointments
+INSERT INTO appointments (patient_id, doctor_id, appointment_date, appointment_time, consultation_room, status) VALUES
+                                                                                                                    (7, 1, '2026-08-10', '09:00:00', 'Room 101', 'COMPLETED'),
+                                                                                                                    -- multiple appoiment 
+                                                                                                                    (7, 1, '2026-08-18', '10:00:00', 'Room 101', 'COMPLETED'), 
+                                                                                                                    (8, 2, '2026-08-11', '09:30:00', 'Room 102', 'COMPLETED'),
+                                                                                                                    (9, 3, '2026-08-12', '10:00:00', 'Room 103', 'COMPLETED'),
+                                                                                                                    (10, 4, '2026-08-13', '11:00:00', 'Room 104', 'COMPLETED'),
+                                                                                                                    (11, 1, '2026-08-14', '09:00:00', 'Room 101', 'COMPLETED'),
+                                                                                                                    (12, 1, '2026-08-15', '10:00:00', 'Room 101', 'COMPLETED'),
+                                                                                                                    (13, 2, '2026-08-15', '11:00:00', 'Room 102', 'COMPLETED'),
+                                                                                                                    (14, 3, '2026-08-16', '14:00:00', 'Room 103', 'COMPLETED'),
+                                                                                                                    (15, 5, '2026-08-17', '15:00:00', 'Room 105', 'COMPLETED'),
+                                                                                                                    (16, 1, '2026-08-27', '09:00:00', 'Room 101', 'BOOKED'),
+                                                                                                                    (17, 2, '2026-08-27', '10:00:00', 'Room 102', 'BOOKED'),
+                                                                                                                    (18, 3, '2026-08-26', '11:00:00', 'Room 103', 'BOOKED'),
+                                                                                                                    (19, 4, '2026-08-26', '14:00:00', 'Room 104', 'BOOKED'),
+                                                                                                                    (20, 6, '2026-08-25', '09:30:00', 'Room 106', 'BOOKED'),
+                                                                                                                    (8, 2, '2026-08-27', '10:30:00', 'Room 102', 'BOOKED');
+>>>>>>> origin/rumesha-treatment-laboratory-and-billing-APIs
 
 --  Insert Treatments
 INSERT INTO treatments (appointment_id, patient_id, doctor_id, diagnosis, prescription, treatment_notes) VALUES
@@ -244,6 +314,7 @@ INSERT INTO lab_tests (patient_id, doctor_id, test_name, test_cost, test_date, r
 
 -- Insert Bills 
 INSERT INTO bills (patient_id, bill_date, consultation_charge, room_charge, lab_charge, medicine_charge, total_amount, payment_status, payment_method) VALUES
+<<<<<<< HEAD
 																											   (7, '2026-08-10 11:00:00', 3500.00, 0.00, 2640.00, 1500.00, 7500.00, 'PAID', 'CARD'),
 																											   (8, '2026-08-11 12:00:00', 2500.00, 40000.00, 1540.00, 2000.00, 46000.00, 'PAID', 'CASH'),
 																											   (9, '2026-08-12 13:00:00', 2000.00, 0.00, 0.00, 1000.00, 3000.00, 'PAID', 'ONLINE'),
@@ -255,6 +326,19 @@ INSERT INTO bills (patient_id, bill_date, consultation_charge, room_charge, lab_
 																											   (15, '2026-08-18 16:00:00', 2800.00, 0.00, 0.00, 1100.00, 3900.00, 'UNPAID', NULL),
 																											   (7, '2026-08-19 12:00:00', 3500.00, 0.00, 3500.00, 2000.00, 9000.00, 'PAID', 'CARD'),
 																											   (16, '2026-08-20 10:00:00', 3500.00, 0.00, 0.00, 0.00, 3500.00, 'UNPAID', NULL);
+=======
+                                                                                                                                                           (7, '2026-08-10 11:00:00', 3500.00, 0.00, 2640.00, 1500.00, 7500.00, 'PAID', 'CARD'),
+                                                                                                                                                           (8, '2026-08-11 12:00:00', 2500.00, 40000.00, 1540.00, 2000.00, 46000.00, 'PAID', 'CASH'),
+                                                                                                                                                           (9, '2026-08-12 13:00:00', 2000.00, 0.00, 0.00, 1000.00, 3000.00, 'PAID', 'ONLINE'),
+                                                                                                                                                           (10, '2026-08-13 14:00:00', 3000.00, 0.00, 4540.00, 800.00, 7800.00, 'UNPAID', NULL),
+                                                                                                                                                           (11, '2026-08-14 11:30:00', 3500.00, 0.00, 0.00, 500.00, 4000.00, 'UNPAID', NULL),
+                                                                                                                                                           (12, '2026-08-15 12:30:00', 3500.00, 0.00, 0.00, 1200.00, 4700.00, 'PAID', 'CARD'),
+                                                                                                                                                           (13, '2026-08-15 13:30:00', 2500.00, 0.00, 0.00, 600.00, 3110.00, 'UNPAID', NULL),
+                                                                                                                                                           (14, '2026-08-16 15:00:00', 2000.00, 0.00, 0.00, 900.00, 2900.00, 'PAID', 'CASH'),
+                                                                                                                                                           (15, '2026-08-18 16:00:00', 2800.00, 0.00, 0.00, 1100.00, 3900.00, 'UNPAID', NULL),
+                                                                                                                                                           (7, '2026-08-19 12:00:00', 3500.00, 0.00, 3500.00, 2000.00, 9000.00, 'PAID', 'CARD'),
+                                                                                                                                                           (16, '2026-08-20 10:00:00', 3500.00, 0.00, 0.00, 0.00, 3500.00, 'UNPAID', NULL);
+>>>>>>> origin/rumesha-treatment-laboratory-and-billing-APIs
 
 -- TASK 06: SQL QUERIES
 
